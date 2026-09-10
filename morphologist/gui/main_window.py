@@ -11,7 +11,7 @@ from morphologist.core.study import Study, StudySerializationError
 from morphologist.core.analysis import AnalysisFactory
 from morphologist.core.gui.study_model import LazyStudyModel
 from morphologist.core.gui.analysis_model import LazyAnalysisModel
-from morphologist.core.gui.qt_backend import QtCore, QtGui, \
+from morphologist.core.gui.qt_backend import QtCore, QtGui, QtWidgets, \
     QtWebEngineWidgets, loadUi
 from morphologist.core.gui.subjects_widget import SubjectsWidget
 from morphologist.core.gui.runner_widget import RunnerView
@@ -73,14 +73,14 @@ class StudyActionHandler(ActionHandler):
         else:
             self._create_updated_study_thread.finished.connect(\
                 self._on_create_updated_study_thread_finished_without_dialog)
-        QtGui.qApp.setOverrideCursor(QtCore.Qt.WaitCursor)
+        QtWidgets.QApplication.instance().setOverrideCursor(QtCore.Qt.WaitCursor)
         self._create_updated_study_thread.start()
 
     @QtCore.Slot()
     def _on_create_updated_study_thread_finished_without_dialog(self):
         self._on_create_updated_study_thread_finished()
         self._on_import_subjects_dialog_accepted()
-        QtGui.qApp.restoreOverrideCursor()
+        QtWidgets.QApplication.instance().restoreOverrideCursor()
 
     @QtCore.Slot()
     def _on_create_updated_study_thread_finished(self):
@@ -89,7 +89,7 @@ class StudyActionHandler(ActionHandler):
         self._create_updated_study_thread = None
         self.pb.deleteLater()
         del self.pb
-        QtGui.qApp.restoreOverrideCursor()
+        QtWidgets.QApplication.instance().restoreOverrideCursor()
 
     @QtCore.Slot()
     def _on_import_subjects_dialog_accepted(self):
@@ -180,7 +180,7 @@ class ImportStudyActionHandler(ActionHandler):
             subjects = None
             pb.deleteLater()
             del pb
-            QtGui.qApp.restoreOverrideCursor()
+            QtWidgets.QApplication.instance().restoreOverrideCursor()
         else:
             study = ApplicationStudy(self._analysis_type)
             subjects = dialog.get_subjects()
@@ -279,6 +279,7 @@ class MainWindow(QtGui.QMainWindow):
         study = ApplicationStudy.from_organized_directory(\
                                         self._analysis_type,
                                         study_directory,
+                                        layout='brainvisa classic',
                                         progress_callback=pb.update_value)
         self.set_study(study)
         study.save_to_backup_file()
@@ -522,8 +523,8 @@ def _create_import_progress_dialog(parent=None):
     lay.addWidget(pb.pb)
     pb.pb.setRange(0, 100)
     if not parent:
-        desktop = QtGui.qApp.desktop()
-        r = desktop.screenGeometry(QtGui.QCursor.pos())
+        screen = QtWidgets.QApplication.instance().screenAt(QtGui.QCursor.pos())
+        r = screen.availableGeometry()
         p = r.size()
         p0 = r.topLeft()
     else:
@@ -535,7 +536,7 @@ def _create_import_progress_dialog(parent=None):
 
     def update_progress(self, value):
         self.pb.setValue(int(round(value * 100)))
-        QtGui.qApp.processEvents()
+        QtWidgets.QApplication.instance().processEvents()
 
     pb.update_value = types.MethodType(update_progress, pb)
     pb.show()

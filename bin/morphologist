@@ -1,7 +1,5 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
-
 import sys
 import optparse
 
@@ -19,7 +17,7 @@ except ImportError:
 del first_path
 
 from morphologist.core.settings import settings
-from morphologist.core.gui.qt_backend import QtGui
+from morphologist.core.gui.qt_backend import QtWidgets
 from morphologist.gui.main_window import MainWindow
 
 
@@ -67,11 +65,11 @@ def main():
         settings.load_default()
     if options.study_directory is not None \
             and options.import_study_directory is not None:
-      print("-i and -s options are incompatible.")
-      parser.print_help()
-      sys.exit(1)
+        print("-i and -s options are incompatible.")
+        parser.print_help()
+        sys.exit(1)
 
-    qApp = QtGui.QApplication(sys.argv)
+    qApp = QtWidgets.QApplication(sys.argv)
     if options.import_study_directory is not None:
         study_directory = options.import_study_directory
         import_study = True
@@ -82,7 +80,7 @@ def main():
                              study_directory=study_directory,
                              import_study=import_study)
     main_window.show()
-    sys.exit(qApp.exec_())
+    sys.exit(qApp.exec())
 
 
 if __name__ == '__main__' : main()

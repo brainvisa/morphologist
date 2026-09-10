@@ -37,12 +37,8 @@ class SubjectsTableView(QtGui.QTableView):
     def _init_widget(self):
         self.ui = loadUi(self.uifile, self)
         header = self.horizontalHeader()
-        if qt_backend.get_qt_backend() == 'PyQt5':
-            header.setSectionResizeMode(QtGui.QHeaderView.ResizeToContents)
-            header.setSectionsMovable(True)
-        else:
-            header.setResizeMode(QtGui.QHeaderView.ResizeToContents)
-            header.setMovable(True)
+        header.setSectionResizeMode(QtGui.QHeaderView.ResizeToContents)
+        header.setSectionsMovable(True)
         self.verticalHeader().setVisible(False)
         self.setItemDelegate(SubjectsItemDelegate())
 

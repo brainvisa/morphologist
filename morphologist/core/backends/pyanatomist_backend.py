@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import os
 import sys
 
@@ -7,7 +6,7 @@ from anatomist.cpp.simplecontrols import Simple2DControl, Simple3DControl, \
     registerSimpleControls
 from soma import aims
 
-from morphologist.core.gui.qt_backend import QtCore, QtGui
+from morphologist.core.gui.qt_backend import QtCore, QtGui, QtWidgets
 from morphologist.core.backends import Backend
 from morphologist.core.backends.mixins \
     import DisplayManagerMixin, ObjectsManagerMixin, LoadObjectError, \
@@ -150,9 +149,10 @@ class PyanatomistBackend(Backend, DisplayManagerMixin, ObjectsManagerMixin):
 
     @classmethod
     def load_object(cls, filename):
-        QtGui.qApp.setOverrideCursor(QtCore.Qt.WaitCursor)
+        QtWidgets.QApplication.instance().setOverrideCursor(
+            QtCore.Qt.WaitCursor)
         aobject = cls.anatomist.loadObject(filename)
-        QtGui.qApp.restoreOverrideCursor()
+        QtWidgets.QApplication.instance().restoreOverrideCursor()
         if aobject is None or aobject.getInternalRep() is None:
             raise LoadObjectError(str(filename))
         return aobject
